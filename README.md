@@ -2,11 +2,12 @@
 
 Four immutable C#/.NET executables make an old/new rollout observable. Successful Protobuf parsing does not authorize an action. Explicit semantic version, capability, unit and field presence decide acceptance; a durable business identity keeps retries from creating another effect.
 
+Review an old producer against a new consumer, retry after a lost acknowledgement,
+then check whether an old executable can still use a changed database schema.
+The [published preview](https://github.com/pouriajamali/contract-evolution-lab/releases/tag/v0.1.0-preview.2)
+and the source extensions are labelled separately below.
+
 Local synthetic actions only. No exchange, orders, market/account connection, production rollout or universal zero-downtime claim.
-
-## Architecture review
-
-Read the [architecture case study](docs/ARCHITECTURE-CASE-STUDY.md) for the decision, rejected alternatives, failure examples, frozen-release evidence and short English/Persian introductions. Follow the [30-minute four-project review](https://github.com/pouriajamali/trading-execution-lab/blob/main/docs/FLAGSHIP-REVIEW.md) for a guided discussion. The [evidence index](docs/FLAGSHIP-EVIDENCE.json) separates runtime/tag CI from later documentation commits.
 
 ## Start with the counterexamples
 
@@ -19,18 +20,6 @@ Read the [architecture case study](docs/ARCHITECTURE-CASE-STUDY.md) for the deci
 | Lose an acknowledgement after commit | Kill the owned consumer, then resolve using the same identity and normalized intent |
 | Remove the legacy database column | Old binary returns SCHEMA_UNSUPPORTED; rollback is explicitly blocked |
 | Keep an old writer independent of the new column | Test-only pre-fill database guard observes null scaled input from v1 and the unchanged original trigger supplies the stored scaled value; app/core/contract hashes stay fixed across stages |
-
-## Source-only semantic matrix
-
-The newer source harness adds an opt-in [mixed semantic-tuple matrix](docs/SEMANTIC-MATRIX.md) over unchanged signed preview.2 Linux binaries. It separates parser success, semantic denial, full SQL/history conservation and logical blocked rollback. The complete flagged profile expects15 cases/52 effects/3556 ticks; no-flag remains14/50/1554. This extension is not in the existing preview.2 download. Execution requires actual file-bound input/profile/kernel admission; source inspection alone is no runtime PASS or new release.
-
-Use the fixed project07 launcher and admitted identities/limits in the guide. Do not duplicate the baseline run or rebuild an old matrix input. Source CI retains the isolated SDK10.0.403/runtime10.0.14 reproduction boundary; its non-promoted packages are distinct from frozen runtime inputs.
-
-Ordinary PR/main validation uses no artifact/cache uploads. The workflow validates the complete declared proof set against a recursive closed JSON/XML contract before emitting unchanged bytes as bounded CE07_PUBLIC_PROOF_V2 job-log records. Both endpoints bind repository/run/attempt/job/source/OS/RID and the completed Linux profile; the summary is only an escaped index. Recorded repository log retention is 90 days, separate from artifact retention. [Transport bounds and independent recovery](docs/SEMANTIC-MATRIX.md#proof-transport-on-ordinary-source-validation) define the exact set, content limits and authenticated recovery route. Source/CI execution and actual hosted retrieval remain separately gated; account quota is UNKNOWN.
-
-## Connection ownership correction
-
-This version closes a newly allocated connection if opening fails or is cancelled. [Read the ownership decision, executable counterexamples and evidence limits](docs/CONNECTION-OWNERSHIP.md).
 
 ## Run the preview
 
@@ -105,6 +94,22 @@ See [contract and migration stages](docs/CONTRACT.md), [decisions](docs/ADR.md),
 Original code: MIT. Fresh synthetic implementation; private/shared assets and existing career materials are excluded.
 
 [CI resource policy](docs/CI-POLICY.md): documentation-only changes get real lightweight document/pipeline checks; source, tag and manual runs retain native validation. Published runtime tags and release assets remain unchanged.
+
+## Architecture review
+
+Read the [architecture case study](docs/ARCHITECTURE-CASE-STUDY.md) for the decision, rejected alternatives, failure examples, frozen-release evidence and short English/Persian introductions. Follow the [30-minute four-project review](https://github.com/pouriajamali/trading-execution-lab/blob/main/docs/FLAGSHIP-REVIEW.md) for a guided discussion. The [evidence index](docs/FLAGSHIP-EVIDENCE.json) separates runtime/tag CI from later documentation commits.
+
+## Source-only semantic matrix
+
+The newer source harness adds an opt-in [mixed semantic-tuple matrix](docs/SEMANTIC-MATRIX.md) over unchanged signed preview.2 Linux binaries. It separates parser success, semantic denial, full SQL/history conservation and logical blocked rollback. The complete flagged profile expects 15 cases/52 effects/3556 ticks; no-flag remains 14/50/1554. This extension is not in the existing preview.2 download. Execution requires actual file-bound input/profile/kernel admission; source inspection alone is no runtime PASS or new release.
+
+Use the fixed project07 launcher and admitted identities/limits in the guide. Do not duplicate the baseline run or rebuild an old matrix input. Source CI retains the isolated SDK10.0.403/runtime10.0.14 reproduction boundary; its non-promoted packages are distinct from frozen runtime inputs.
+
+Ordinary PR/main validation uses no artifact/cache uploads. The workflow validates the complete declared proof set against a recursive closed JSON/XML contract before emitting unchanged bytes as bounded CE07_PUBLIC_PROOF_V2 job-log records. Both endpoints bind repository/run/attempt/job/source/OS/RID and the completed Linux profile; the summary is only an escaped index. Recorded repository log retention is 90 days, separate from artifact retention. [Transport bounds and independent recovery](docs/SEMANTIC-MATRIX.md#proof-transport-on-ordinary-source-validation) define the exact set, content limits and authenticated recovery route. Source/CI execution and actual hosted retrieval remain separately gated; account quota is UNKNOWN.
+
+## Connection ownership correction
+
+This version closes a newly allocated connection if opening fails or is cancelled. [Read the ownership decision, executable counterexamples and evidence limits](docs/CONNECTION-OWNERSHIP.md).
 
 ## Source readability and historical runtime
 
