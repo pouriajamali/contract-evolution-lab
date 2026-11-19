@@ -13,3 +13,9 @@ Legacy-writer correction: v1 at stages 0/1 names and supplies only legacy SQL co
 Published packages require native build/test/package jobs on each target OS, exact-commit manifests and actual download verification. Local cross-built candidates are explicitly distinguished in their manifests. A source push or CI artifact is not a production deployment or performance result.
 
 Signed provenance uses the established public key. Full resolved/runtime dependency graph includes both .NETCore and ASP.NETCore runtime packs and original notices. No private/shared assets, account/market connection or resume changes.
+
+## Source-tool servicing - 2026-11-19
+
+SDK10.0.404 and test-only runtime10.0.15 replace SDK10.0.403/unit runtime10.0.14 while retaining .NET10 LTS/C#14 and existing stable dependency pins. Unit restore/build/execution use the exact runtime with Disable roll-forward; the closed proof schema changes only its two unit-XML environment literals. Local Windows qualification is separate from hosted CI, which the owner prohibits. No application, SQL, schema, wire contract, M1 oracle or frozen runtime/PG input changes; the existing Linux/Windows preview.2 archives, signatures and download links remain the release. No new runtime distributable is produced.
+
+Framework-dependent unit restore/build disable unused runtime-pack downloads with the SDK-supported EnableRuntimePackDownload property. The exact installed runtime15 guard, locked NuGet dependencies, audit and signature checks remain; native package/runtime-pack production is unchanged.

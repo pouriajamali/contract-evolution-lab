@@ -57,16 +57,19 @@ Do not upload the demo directory: `connection.private.json` contains a generated
 
 ## Source and static contract checks
 
-Build with exact SDK 10.0.403 / .NET runtime 10.0.14 / C# 14:
+Build and run source unit tests with exact SDK 10.0.404 / unit runtime 10.0.15 / C# 14 (install both in the same SDK root):
 
 ```sh
-dotnet restore ContractEvolution.slnx --locked-mode
-dotnet build ContractEvolution.slnx -c Release --no-restore -m:1
-dotnet run --project tests/Core.Tests -c Release --no-build -- -result-xml artifacts/unit.xml
+dotnet restore tests/Core.Tests/Core.Tests.csproj --locked-mode -p:RuntimeFrameworkVersion=10.0.15 -p:EnableRuntimePackDownload=false
+dotnet build tests/Core.Tests/Core.Tests.csproj -c Release --no-restore -m:1 -p:RuntimeFrameworkVersion=10.0.15 -p:EnableRuntimePackDownload=false -p:RollForward=Disable -p:UseSharedCompilation=false
+python -c "from pathlib import Path; Path('artifacts').mkdir(exist_ok=True)"
+dotnet exec --fx-version 10.0.15 --roll-forward Disable tests/Core.Tests/bin/Release/net10.0/Core.Tests.dll -noLogo -result-xml artifacts/unit.xml
 python tools/fetch_buf.py --out artifacts/buf
 # Windows binary: artifacts/buf/buf-Windows-x86_64.exe
 python tools/check_contracts.py --buf artifacts/buf/buf-Linux-x86_64 --out artifacts/contracts
 ```
+
+The unit-only override does not change the four runtime10.0.14 app targets or published preview.2. Those packages and PG18.6 are frozen reproduction inputs; they are not current-patch production recommendations. This source-tool change retains the existing stable Npgsql/gRPC/Protobuf/xUnit/Buf pins. .NET10 remains an active LTS channel; servicing information was checked against the [official .NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core).
 
 Buf 1.75.0 is a separately downloaded checksum-pinned tool, not bundled. Grpc.Tools 2.85.0 actually contains protoc 35.1; it generates C# for the newer Google.Protobuf 3.36.2 runtime under the supported older-generator/newer-runtime relationship. Both native compiler/plugin hashes are frozen and the actual compiler version is executed during packaging. Buf's version and built-in parser are separate from this C# generation toolchain. Compiler/runtime pairing, static FILE compatibility, ProtoJSON preservation and application semantics are separate checks. Test executables and build tools are not runtime components in the package SBOM.
 
@@ -103,7 +106,7 @@ Read the [architecture case study](docs/ARCHITECTURE-CASE-STUDY.md) for the deci
 
 The newer source harness adds an opt-in [mixed semantic-tuple matrix](docs/SEMANTIC-MATRIX.md) over unchanged signed preview.2 Linux binaries. It separates parser success, semantic denial, full SQL/history conservation and logical blocked rollback. The complete flagged profile expects 15 cases/52 effects/3556 ticks; no-flag remains 14/50/1554. This extension is not in the existing preview.2 download. Execution requires actual file-bound input/profile/kernel admission; source inspection alone is no runtime PASS or new release.
 
-Use the fixed project07 launcher and admitted identities/limits in the guide. Do not duplicate the baseline run or rebuild an old matrix input. Source CI retains the isolated SDK10.0.403/runtime10.0.14 reproduction boundary; its non-promoted packages are distinct from frozen runtime inputs.
+Use the fixed project07 launcher and admitted identities/limits in the guide. Do not duplicate the baseline run or rebuild an old matrix input. Source tooling uses SDK10.0.404 and unit-only runtime10.0.15; native reproduction packages retain runtime10.0.14 and are distinct from frozen runtime inputs.
 
 Ordinary PR/main validation uses no artifact/cache uploads. The workflow validates the complete declared proof set against a recursive closed JSON/XML contract before emitting unchanged bytes as bounded CE07_PUBLIC_PROOF_V2 job-log records. Both endpoints bind repository/run/attempt/job/source/OS/RID and the completed Linux profile; the summary is only an escaped index. Recorded repository log retention is 90 days, separate from artifact retention. [Transport bounds and independent recovery](docs/SEMANTIC-MATRIX.md#proof-transport-on-ordinary-source-validation) define the exact set, content limits and authenticated recovery route. Source/CI execution and actual hosted retrieval remain separately gated; account quota is UNKNOWN.
 
@@ -116,4 +119,6 @@ This version closes a newly allocated connection if opening fails or is cancelle
 The ownership correction and C# layout changes have separate reviewable commits. Formatting preserves complete syntax, token text and values, comments and directives. It is not compiled-byte or performance equivalence evidence. The historical [v0.1.0-preview.1 runtime source](https://github.com/pouriajamali/contract-evolution-lab/tree/f9ac353b7c64526267c137b30368d0490ffe6bb0) remains pinned at `f9ac353b7c64526267c137b30368d0490ffe6bb0`; use the actual bundle manifest and release tag for this version's source.
 
 
-Unit-runtime control uses the approved REUSE_ONLY_WITH_EARLY_HOLD strategy. SDK10.0.403 selection and framework-dependent unit runtime10.0.14 are checked separately in the same selected root, before restore/build/unit execution. The unit-child-only Disable policy and generated single-framework14 runtimeconfig are configuration; actual runtime evidence remains the unchanged35-test XML14 environment and later exact-job full-proof recovery. Hosted14presence is UNKNOWN until observed by that guard. Missing14 stops early with a fixed rejection; no runtime provision, alternate-root probe or fallback is enabled in this candidate. The unused provisioning/catalog proposal is backlog and is not a prerequisite for this reuse-only route. Proof rejection diagnostics contain only a declared filename, a schema-owned rule path and a fixed reason code; no rejected key/value, raw XML/JSON/SQL, exception text, arbitrary filesystem path or environment is printed. Full proof framing/summary stays all-or-nothing. The prior10c attempt failed on both OSes and remains failed with its original logs; this local correction does not prove actual14 or successful CI. Any new source/CI event requires its own exact-candidate gate; no retry is implied.
+Source-tool servicing (2026-11-19) retains .NET 10 LTS and C# 14: exact SDK10.0.404 builds the unit project with a test-only RuntimeFrameworkVersion10.0.15 override. SDK selection and installed runtime15 are checked separately in the same root before locked restore/build; the unit child executes with Disable roll-forward and its actual35-test XML must identify .NET10.0.15. Missing15 stops early; no runtime provisioning, alternate-root probe or fallback is enabled. Only the two unit-XML environment literals change in the closed proof schema; package/runtime14 and frozen M1 proof contracts remain unchanged. Fixed safe diagnostics and all-or-nothing proof framing remain. Historical M1 evidence belongs to its recorded source/runtime14, not this servicing change. GitHub Actions are prohibited by the owner; this maintenance uses local Windows validation and makes no new hosted CI, Linux execution or native package claim. Public proof-data consent remains separate from push/CI authority.
+
+Framework-dependent unit restore/build disable unused runtime-pack downloads with the SDK-supported EnableRuntimePackDownload property. The exact installed runtime15 guard, locked NuGet dependencies, audit and signature checks remain; native package/runtime-pack production is unchanged.
