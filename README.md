@@ -1,5 +1,17 @@
 # Contract Evolution & Safe Rollout Lab
 
+<!-- reviewer-entry:begin -->
+## Start with the implementation
+
+The application executables and acceptance policy are C#. Python coordinates the independent rollout and failure scenarios. A Protobuf parse is deliberately separate from permission to act.
+
+[Policy.cs](src/Core/Policy.cs) → [Consumer.cs](src/Shared/Consumer.cs) → [PolicyTests.cs](tests/Core.Tests/PolicyTests.cs)
+
+[Preview releases](https://github.com/pouriajamali/contract-evolution-lab/releases)
+
+The existing setup, validation results and release boundaries continue below.
+<!-- reviewer-entry:end -->
+
 Four immutable C#/.NET executables make an old/new rollout observable. Successful Protobuf parsing does not authorize an action. Explicit semantic version, capability, unit and field presence decide acceptance; a durable business identity keeps retries from creating another effect.
 
 Review an old producer against a new consumer, retry after a lost acknowledgement,
