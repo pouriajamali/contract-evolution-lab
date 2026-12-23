@@ -1,5 +1,7 @@
 # Contract Evolution & Safe Rollout Lab
 
+Maintained by [Pouria Jamali](https://github.com/pouriajamali) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 <!-- reviewer-entry:begin -->
 ## Start with the implementation
 
@@ -108,7 +110,7 @@ See [contract and migration stages](docs/CONTRACT.md), [decisions](docs/ADR.md),
 
 Original code: MIT. Fresh synthetic implementation; private/shared assets and existing career materials are excluded.
 
-[CI resource policy](docs/CI-POLICY.md): documentation-only changes get real lightweight document/pipeline checks; source, tag and manual runs retain native validation. Published runtime tags and release assets remain unchanged.
+[CI resource policy](docs/CI-POLICY.md): the workflow definition separates documentation checks from native validation. GitHub Actions is disabled. Published runtime tags and release assets remain unchanged.
 
 ## Architecture review
 
