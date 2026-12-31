@@ -1,4 +1,10 @@
-# v0.1.0-preview.2 - Contract Evolution & Safe Rollout Lab
+# Contract Evolution & Safe Rollout Lab release notes
+
+## v0.1.0-preview.3 — Partial-backfill rollback drill
+
+This source release adds a [local rollback drill](MID-MIGRATION-ROLLBACK.md) with all four gRPC routes active before and after a partial-backfill rollback. It checks equivalent amounts, same-ID retries, conflicting requests and the original receipts against independently queried PostgreSQL rows. Download the current source and SHA-256 checksum from the release page. The older v0.1.0-preview.2 release is the historical binary distribution.
+
+## v0.1.0-preview.2 — Historical binary release
 
 Connection ownership correction: a newly allocated Npgsql connection remains owned by `Store` until opening succeeds. Failure and cancellation await disposal before rethrowing the original exception; cleanup failure cannot replace it. Successful open transfers the live connection to the existing caller. SQL, transaction semantics, pooling, public contracts and dependencies stay unchanged.
 

@@ -44,7 +44,15 @@ def inherited_membership(pid, expected, role):
     return {"role": role, "pid": pid, "controlGroup": group}
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--apps',type=Path,required=True);p.add_argument('--fixtures',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--semantic-matrix',action='store_true');a=p.parse_args()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--apps', type=Path, required=True)
+    p.add_argument('--fixtures', type=Path, required=True)
+    p.add_argument('--out', type=Path, required=True)
+    profiles = p.add_mutually_exclusive_group()
+    profiles.add_argument('--semantic-matrix', action='store_true')
+    profiles.add_argument('--mid-migration-rollback', action='store_true',
+                          help='check all four gRPC paths before and after partial-backfill rollback')
+    a = p.parse_args()
     out=a.out.resolve();out.mkdir(parents=True,exist_ok=False);apps=a.apps.resolve();repo=Path(__file__).resolve().parents[1];hostdir=out/'host'
     hostargs=['python3',linux(repo/'tools/pg_host.py'),'--fixtures',linux(a.fixtures),'--out',linux(hostdir)]
     if os.name=='nt':hostargs=['wsl','-d','Ubuntu-24.04','--']+hostargs
@@ -84,6 +92,7 @@ def main():
                 if role=='consumer':require((directory/'Core.dll').is_file(),'Immutable consumer Core required')
         return files
     binary_identity=None
+    drill_receipt = None
     def invoke(role,v,*args,codes=(0,)):
         command=[str(app(role,v)),*map(str,args)]
         if context:
@@ -126,8 +135,8 @@ def main():
             if status=='BACKFILLED:0':return
             require(status.startswith('BACKFILLED:'),'Backfill stopped without advancing')
         raise ValueError('Demo backfill batch cap exceeded')
-    def encode(v,case,identity,ticks):
-        path=out/(identity+'-'+case+'-v'+str(v)+'.bin');invoke('producer',v,'encode',case,identity,ticks,path);return path
+    def encode(v,case,identity,ticks, *, suffix=""):
+        path=out/(identity+'-'+case+'-v'+str(v)+suffix+'.bin');invoke('producer',v,'encode',case,identity,ticks,path);return path
     def server(v,hook=None):
         with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
         env=environment.copy()
@@ -210,6 +219,15 @@ def main():
         wait(hostdir/'ready.json');config=json.loads((hostdir/'connection.private.json').read_text());environment['EVOLUTION_LAB_DB']=config['connection']
         require(invoke('consumer',1,'init')['status']=='INITIALIZED_FRESH','Fresh schema')
         old,oldurl=server(1);new,newurl=server(2)
+        if a.mid_migration_rollback:
+            from rollback_drill import exercise_rollback
+
+            receipt = exercise_rollback(
+                invoke, encode, send, control, server, stop, oldurl, new, newurl
+            )
+            require(binary_snapshot() == binary_identity, 'Drill changed application bytes')
+            drill_receipt = receipt
+            return
         oversized=out/'oversized.bin';oversized.write_bytes(b'x'*16385)
         require(invoke('producer',1,'inspect',oversized,codes=(2,))['status']=='FAILED_CLOSED','Input cap before parse')
         external=encode(1,'legacy','external-denied',1)
@@ -323,5 +341,10 @@ def main():
             except Exception:host.terminate();host.wait(timeout=10)
         for log in logs:log.close()
         hostlog.close()
+        if drill_receipt is not None:
+            require(host.returncode == 0 and all(child.poll() is not None for child in children),
+                    'Owned fixture did not stop cleanly')
+            atomic(out / 'rollback-receipt.json', drill_receipt)
+            print(json.dumps(drill_receipt))
 
 if __name__=='__main__':main()

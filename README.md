@@ -14,14 +14,29 @@ The application executables and acceptance policy are C#. Python coordinates the
 The existing setup, validation results and release boundaries continue below.
 <!-- reviewer-entry:end -->
 
-Four immutable C#/.NET executables make an old/new rollout observable. Successful Protobuf parsing does not authorize an action. Explicit semantic version, capability, unit and field presence decide acceptance; a durable business identity keeps retries from creating another effect.
+Four versioned gRPC programs let engineers rehearse a database migration with live old and new clients. Explicit semantic versions, capabilities and units determine which requests can take effect. A durable operation ID lets callers retry after a lost acknowledgement without creating a second effect.
 
-Review an old producer against a new consumer, retry after a lost acknowledgement,
-then check whether an old executable can still use a changed database schema.
-The [published preview](https://github.com/pouriajamali/contract-evolution-lab/releases/tag/v0.1.0-preview.2)
-and the source extensions are labelled separately below.
+## Quickstart — rehearse a partial-backfill rollback
 
-Local synthetic actions only. No exchange, orders, market/account connection, production rollout or universal zero-downtime claim.
+The [v0.1.0-preview.3 source release](https://github.com/pouriajamali/contract-evolution-lab/releases/tag/v0.1.0-preview.3) adds the rollback drill and a JSON receipt. The [upgrade guide](docs/MID-MIGRATION-ROLLBACK.md) includes a clean build, prerequisites, expected output and troubleshooting. The Windows and Linux binary downloads belong to the [v0.1.0-preview.2 historical release](https://github.com/pouriajamali/contract-evolution-lab/releases/tag/v0.1.0-preview.2).
+
+From the checked-out source root, with the four local app builds and the prepared fixture in place, run:
+
+```sh
+python3 tools/integration.py --apps artifacts/rollback-apps --fixtures artifacts/services --out artifacts/rollback-run --mid-migration-rollback
+```
+
+The drill exercises all four producer-to-consumer routes on both sides of rollback. Expect `ROLLBACK_COMMITTED`, a return from stage 1 to stage 0, and a final ledger of six synthetic effects totaling 56 ticks. The drill uses a fresh single-host loopback database. Its results apply to this fixture and these requests.
+
+```mermaid
+flowchart LR
+    P[Producers v1 and v2] --> C[Consumers v1 and v2]
+    C --> E[Stage 1: two seed rows still pending]
+    E --> S[Stop consumer v2]
+    S --> R[Rollback to stage 0]
+    R --> V[Restart consumer v2 and replay all four routes]
+    V --> O[Compare IDs, ticks and first receipts with independent SQL]
+```
 
 ## Start with the counterexamples
 
@@ -35,7 +50,7 @@ Local synthetic actions only. No exchange, orders, market/account connection, pr
 | Remove the legacy database column | Old binary returns SCHEMA_UNSUPPORTED; rollback is explicitly blocked |
 | Keep an old writer independent of the new column | Test-only pre-fill database guard observes null scaled input from v1 and the unchanged original trigger supplies the stored scaled value; app/core/contract hashes stay fixed across stages |
 
-## Run the preview
+## Run the historical binary preview
 
 Preview version: [`v0.1.0-preview.2`](https://github.com/pouriajamali/contract-evolution-lab/releases/tag/v0.1.0-preview.2). Download **[Windows x64](https://github.com/pouriajamali/contract-evolution-lab/releases/download/v0.1.0-preview.2/contract-evolution-lab-v0.1.0-preview.2-win-x64.zip)**, **[Linux x64](https://github.com/pouriajamali/contract-evolution-lab/releases/download/v0.1.0-preview.2/contract-evolution-lab-v0.1.0-preview.2-linux-x64.tar.gz)** or [source](https://github.com/pouriajamali/contract-evolution-lab/releases/download/v0.1.0-preview.2/contract-evolution-lab-v0.1.0-preview.2-source.zip). Get the [checksums](https://github.com/pouriajamali/contract-evolution-lab/releases/download/v0.1.0-preview.2/SHA256SUMS.txt), [checksum signature](https://github.com/pouriajamali/contract-evolution-lab/releases/download/v0.1.0-preview.2/SHA256SUMS.txt.sig) and [public key](https://github.com/pouriajamali/contract-evolution-lab/releases/download/v0.1.0-preview.2/SIGNING-PUBLIC-KEY.pub); verify downloaded bytes with [PROVENANCE.md](PROVENANCE.md) before executing them. Local builds and CI artifacts are separate from published releases.
 
